@@ -1,4 +1,5 @@
 {
+  lib,
   buildPythonPackage,
   fetchFromGitHub,
 
@@ -47,4 +48,10 @@ buildPythonPackage (finalAttrs: {
     toolz
     tqdm
   ];
+
+  meta = {
+    description = "Analyze skeletons in binary images";
+    homepage = "https://skeleton-analysis.org/";
+    license = lib.licenses.bsd3;
+  };
 })

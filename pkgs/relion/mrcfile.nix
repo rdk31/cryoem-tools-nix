@@ -1,4 +1,5 @@
 {
+  lib,
   buildPythonPackage,
   fetchFromGitHub,
 
@@ -21,4 +22,10 @@ buildPythonPackage (finalAttrs: {
   build-system = [ setuptools ];
 
   dependencies = [ numpy ];
+
+  meta = {
+    description = "Read and write MRC microscopy data";
+    homepage = "https://github.com/ccpem/mrcfile";
+    license = lib.licenses.bsd3;
+  };
 })

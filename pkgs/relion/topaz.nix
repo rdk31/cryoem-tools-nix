@@ -1,4 +1,5 @@
 {
+  lib,
   buildPythonPackage,
   fetchFromGitHub,
 
@@ -43,4 +44,11 @@ buildPythonPackage {
   '';
 
   pythonRemoveDeps = [ "future" ];
+
+  meta = {
+    description = "Neural network particle picking and denoising for cryo-EM";
+    homepage = "https://github.com/3dem/topaz";
+    license = lib.licenses.gpl3Only;
+    mainProgram = "topaz";
+  };
 }

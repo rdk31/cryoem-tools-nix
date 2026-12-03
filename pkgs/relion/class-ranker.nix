@@ -1,4 +1,5 @@
 {
+  lib,
   buildPythonPackage,
   fetchFromGitHub,
 
@@ -27,4 +28,10 @@ buildPythonPackage {
     torch
     torchvision
   ];
+
+  meta = {
+    description = "Score RELION 2D class averages with a pretrained neural network";
+    homepage = "https://github.com/3dem/relion-classranker";
+    license = lib.licenses.gpl3Only;
+  };
 }

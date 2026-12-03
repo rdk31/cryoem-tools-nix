@@ -22,13 +22,28 @@
 let
   cudaPackages = cudaPackages_12_8;
   pythonEnv = pkgsCuda.python3.withPackages (
-    ps: with ps; [
+    ps:
+    let
+      mrcfile = ps.callPackage ./mrcfile.nix { };
+    in
+    with ps;
+    [
       (callPackage ./class-ranker.nix { })
       (callPackage ./topaz.nix { })
+      (callPackage ./blush.nix { inherit mrcfile; })
+      (callPackage ./dynamight.nix {
+        inherit mrcfile;
+        tsnecuda = callPackage ./tsnecuda.nix { inherit (pkgsCuda) faiss; };
+      })
+      (callPackage ./model-angelo.nix {
+        inherit mrcfile;
+        fair-esm = callPackage ./fair-esm.nix { };
+        pyhmmer = callPackage ./pyhmmer.nix { };
+      })
 
       # required for trace_amyloids.py
       starfile
-      (callPackage ./mrcfile.nix { })
+      mrcfile
       matplotlib
       scikit-image
       (callPackage ./skan.nix { })
