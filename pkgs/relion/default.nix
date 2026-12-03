@@ -2,7 +2,7 @@
   lib,
   fetchFromGitHub,
 
-  python312,
+  pkgsCuda,
   cudaPackages_12_8,
 
   cmake,
@@ -21,71 +21,43 @@
 }:
 let
   cudaPackages = cudaPackages_12_8;
-  python = (
-    python312.override {
-      packageOverrides = final: prev: {
-        openai = prev.openai.override {
-          inline-snapshot = prev.inline-snapshot.overridePythonAttrs (old: {
-            # Documentation snapshots differ with the Black version in pinned nixpkgs.
-            disabledTestPaths = (old.disabledTestPaths or [ ]) ++ [
-              "tests/test_docs.py::test_docs[code_generation.md]"
-              "tests/test_docs.py::test_docs[testing.md]"
-              "tests/test_docs.py::test_docs[categories.md]"
-            ];
-          });
-        };
-
-        torch = (
-          prev.torch.override {
-            cudaSupport = true;
-            inherit cudaPackages;
-          }
-        );
-
-        skan = final.callPackage ./skan.nix { };
-        starfile = final.callPackage ./starfile.nix { };
-        mrcfile = final.callPackage ./mrcfile.nix { };
-        relionClassRanker = final.callPackage ./class-ranker.nix { };
-        topaz = final.callPackage ./topaz.nix { };
-      };
-    }
-  );
-
-  pythonEnv = python.withPackages (
+  pythonEnv = pkgsCuda.python3.withPackages (
     ps: with ps; [
-      relionClassRanker
-      topaz
+      (callPackage ./class-ranker.nix { })
+      (callPackage ./topaz.nix { })
 
       # required for trace_amyloids.py
       starfile
-      mrcfile
+      (callPackage ./mrcfile.nix { })
       matplotlib
       scikit-image
-      skan
+      (callPackage ./skan.nix { })
       opencv-python-headless
     ]
   );
 in
 cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
-  name = "relion";
+  pname = "relion";
   version = "5.1.0";
 
   src = fetchFromGitHub {
     owner = "3dem";
     repo = "relion";
-    rev = finalAttrs.version;
-    sha256 = "sha256-PxzuvMOIKoBjqgAFThbie/wZG0cvlEQEjUt6054zBuU=";
+    tag = finalAttrs.version;
+    hash = "sha256-PxzuvMOIKoBjqgAFThbie/wZG0cvlEQEjUt6054zBuU=";
   };
 
   postPatch = ''
     substituteInPlace src/CPlot2D.cpp \
       --replace-fail '"gs ' '"${lib.getBin ghostscript}/bin/gs '
+    substituteInPlace scripts/python_trace_amyloids.in \
+      --replace-fail '@Relion_BINARY_DIR@' '@CMAKE_INSTALL_PREFIX@'
   '';
 
   nativeBuildInputs = [ cmake ];
 
+  cmakeBuildType = "RelWithDebInfo";
   cmakeFlags = [
-    "-DCMAKE_BUILD_TYPE=RelWithDebInfo"
     "-DFETCH_WEIGHTS=OFF"
     "-DCUDAToolkit_ROOT=${cudaPackages.cudatoolkit}"
     "-DPYTHON_EXE_PATH=${lib.getBin pythonEnv}/bin/python"
@@ -97,8 +69,6 @@ cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
   dontStrip = true;
 
   buildInputs = [
-    mpi
-
     ghostscript
 
     fltk
@@ -123,7 +93,15 @@ cudaPackages.backendStdenv.mkDerivation (finalAttrs: {
 
   propagatedBuildInputs = [ mpi ];
 
-  postInstall = ''
-    substituteInPlace $out/bin/relion_python_trace_amyloids --replace "relion_home=\"/build/source/build\"" "relion_home=\"$out\""
-  '';
+  meta = {
+    description = "Bayesian refinement and reconstruction of cryo-EM structures";
+    homepage = "https://relion.readthedocs.io/";
+    changelog = "https://github.com/3dem/relion/releases/tag/${finalAttrs.version}";
+    license = lib.licenses.gpl2Plus;
+    mainProgram = "relion";
+    platforms = [
+      "aarch64-linux"
+      "x86_64-linux"
+    ];
+  };
 })
