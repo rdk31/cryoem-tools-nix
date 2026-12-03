@@ -2,21 +2,27 @@
   lib,
   stdenv,
   fetchzip,
+  makeWrapper,
   wxwidgets_3_3,
-  fftw,
   fftwFloat,
   libz,
   libtiff,
   libjpeg,
   mklSupport ? stdenv.hostPlatform.isx86_64,
   mkl,
+  bc,
+  coreutils,
+  gawk,
+  gnugrep,
+  gnuplot,
+  gnused,
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "ctffind4";
   version = "4.1.14";
 
   src = fetchzip {
-    url = "https://grigoriefflab.umassmed.edu/system/tdf?path=ctffind-${finalAttrs.version}.tar.gz&file=1&type=node&id=26";
+    url = "https://grigoriefflab.umassmed.edu/system/tdf/ctffind-${finalAttrs.version}.tar.gz?file=1&id=26&type=page";
     hash = "sha256-LroMxHO+bEHqrE3hTOJwcma1D7jGlOH3vOcNRug8EKg=";
   };
 
@@ -27,16 +33,46 @@ stdenv.mkDerivation (finalAttrs: {
         '#define _AL_SINCOS(x, s, c) do { (s) = sin(x); (c) = cos(x); } while (0)'
   '';
 
+  nativeBuildInputs = [ makeWrapper ];
+
   buildInputs = [
     wxwidgets_3_3
-    fftw
-    fftw.dev
     fftwFloat
-    fftwFloat.dev
     libz
     libtiff
     libjpeg
-    (lib.optional mklSupport mkl)
-  ];
+  ]
+  ++ lib.optional mklSupport mkl;
+
+  configureFlags = [ "--enable-openmp" ] ++ lib.optional (!mklSupport) "--disable-mkl";
   enableParallelBuilding = true;
+
+  postFixup = ''
+    wrapProgram "$out/bin/ctffind_plot_results.sh" \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          bc
+          coreutils
+          gawk
+          gnugrep
+          gnuplot
+          gnused
+        ]
+      }
+  '';
+
+  meta = {
+    description = "Estimate contrast transfer function parameters from electron micrographs";
+    homepage = "https://grigoriefflab.umassmed.edu/ctffind4";
+    license = {
+      shortName = "Janelia-1.2";
+      fullName = "Janelia Research Campus Software License 1.2";
+      free = true;
+    };
+    mainProgram = "ctffind";
+    platforms = [
+      "aarch64-linux"
+      "x86_64-linux"
+    ];
+  };
 })
