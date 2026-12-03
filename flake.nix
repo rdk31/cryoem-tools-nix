@@ -51,7 +51,7 @@
           };
 
           packages = {
-            TEM-simulator = pkgs.callPackage ./pkgs/TEM-simulator.nix { };
+            TEM-simulator = pkgs.callPackage ./pkgs/TEM-simulator { };
             relion = pkgs.callPackage ./pkgs/relion { };
             ctffind4 = pkgs.callPackage ./pkgs/ctffind4.nix { };
           }

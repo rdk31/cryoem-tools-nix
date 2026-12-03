@@ -1,0 +1,10 @@
+--- a/src/matrix.c
++++ b/src/matrix.c
+@@ -414,6 +414,6 @@
+   fprintf(fp, "%c File created by TEM-simulator, version %s.\n", COMMENT_CHAR, VERSION_NUMBER);
+   fprintf(fp, "%i  %i\n", (int)a->m, (int)a->n);
+-  if(header != NULL){
++  if(nhead > 0){
+     fprintf(fp, "%c ", COMMENT_CHAR);
+     for(j = 0; j < nhead; j++){
+       fprintf(fp, "%12.12s  ", va_arg(header, char*));
