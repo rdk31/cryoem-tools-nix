@@ -57,6 +57,7 @@
           }
           // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isx86_64 {
             cisTEM = pkgs.callPackage ./pkgs/cisTEM.nix { };
+            ctffind5 = pkgs.callPackage ./pkgs/ctffind5.nix { };
           };
 
           overlayAttrs = {
@@ -67,7 +68,7 @@
               ;
           }
           // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isx86_64 {
-            inherit (config.packages) cisTEM;
+            inherit (config.packages) cisTEM ctffind5;
           };
         };
     };

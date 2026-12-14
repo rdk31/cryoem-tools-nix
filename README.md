@@ -9,6 +9,7 @@ Nix flake for Cryo-EM tools.
 | TEM-simulator | 1.3         | <https://tem-simulator.sourceforge.net/>      |
 | relion        | 5.1.0       | <https://relion.readthedocs.io/en/latest/>    |
 | ctffind4      | 4.1.14      | <https://grigoriefflab.umassmed.edu/ctffind4> |
+| ctffind5      | 5.0.2       | <https://grigoriefflab.umassmed.edu/ctf_estimation_ctffind_ctftilt> |
 | cisTEM        | 2.0.0-alpha | <https://cistem.org/>                         |
 
 ## Installation
