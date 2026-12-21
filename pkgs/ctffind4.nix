@@ -47,8 +47,13 @@ stdenv.mkDerivation (finalAttrs: {
   configureFlags = [ "--enable-openmp" ] ++ lib.optional (!mklSupport) "--disable-mkl";
   enableParallelBuilding = true;
 
+  postInstall = ''
+    mv "$out/bin/ctffind" "$out/bin/ctffind4"
+    mv "$out/bin/ctffind_plot_results.sh" "$out/bin/ctffind4_plot_results.sh"
+  '';
+
   postFixup = ''
-    wrapProgram "$out/bin/ctffind_plot_results.sh" \
+    wrapProgram "$out/bin/ctffind4_plot_results.sh" \
       --prefix PATH : ${
         lib.makeBinPath [
           bc
@@ -69,7 +74,7 @@ stdenv.mkDerivation (finalAttrs: {
       fullName = "Janelia Research Campus Software License 1.2";
       free = true;
     };
-    mainProgram = "ctffind";
+    mainProgram = "ctffind4";
     platforms = [
       "aarch64-linux"
       "x86_64-linux"

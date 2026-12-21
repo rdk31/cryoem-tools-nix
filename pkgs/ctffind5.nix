@@ -25,7 +25,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   installPhase = ''
     runHook preInstall
-    install -Dm755 -t "$out/bin" bin/ctffind bin/applyctf
+    install -Dm755 bin/ctffind "$out/bin/ctffind5"
+    install -Dm755 -t "$out/bin" bin/applyctf
     install -Dm644 "$licenseFile" "$out/share/doc/ctffind5/COPYING"
     runHook postInstall
   '';
@@ -39,7 +40,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       free = true;
     };
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
-    mainProgram = "ctffind";
+    mainProgram = "ctffind5";
     platforms = [ "x86_64-linux" ];
   };
 })
